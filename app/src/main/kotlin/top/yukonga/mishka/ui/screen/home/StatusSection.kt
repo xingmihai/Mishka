@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -44,12 +45,14 @@ import androidx.compose.ui.unit.sp
 import top.yukonga.mishka.BuildConfig
 import top.yukonga.mishka.R
 import top.yukonga.mishka.platform.StartupProgress
-import top.yukonga.mishka.platform.StartupStep
-import top.yukonga.mishka.platform.TunMode
+import top.yukonga.mishka.platform.StartupStage
+import top.yukonga.mishka.ui.component.AppSymbols
 import top.yukonga.mishka.ui.component.GlassDialogTextButton
 import top.yukonga.mishka.ui.component.blur.LocalPageBackdrop
+import top.yukonga.mishka.ui.component.mirrorInRtl
 import top.yukonga.mishka.ui.theme.ActionKind
 import top.yukonga.mishka.ui.theme.ActionPalette
+import top.yukonga.mishka.ui.theme.LocalAppMonetEnabled
 import top.yukonga.mishka.ui.theme.RunState
 import top.yukonga.mishka.ui.theme.StatusColors
 import top.yukonga.mishka.viewmodel.HomeUiState
@@ -64,9 +67,6 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.glass.GlassDialog
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.ChevronForward
-import top.yukonga.miuix.kmp.icon.glass.Refresh
 import top.yukonga.miuix.kmp.preference.RadioButtonLocation
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -119,12 +119,19 @@ internal fun StatusContent(
     }
     val statusTint = StatusColors.runState(runState)
     val statusContainer = StatusColors.runStateContainer(runState)
+    val useMonetStatusColors = LocalAppMonetEnabled.current && runState != RunState.Pending
+    val statusSummaryColor = if (useMonetStatusColors) statusTint else MiuixTheme.colorScheme.onSurfaceVariantSummary
+    val statusIconTint = if (useMonetStatusColors && runState == RunState.Stopped) {
+        MiuixTheme.colorScheme.error
+    } else {
+        statusTint
+    }
 
     var showModeDialog by remember { mutableStateOf(false) }
     var showTunStackDialog by remember { mutableStateOf(false) }
-    val isTproxy = state.tunMode == TunMode.RootTproxy
-    val inboundTproxyLabel = stringResource(R.string.home_inbound_tproxy, TPROXY_INBOUND_PORT)
-    val tunStackClickable = isRunning && !isTproxy
+    val chevronModifier = Modifier
+        .size(18.dp)
+        .mirrorInRtl(LocalLayoutDirection.current)
     val modeAnchorContent = @Composable { rowModifier: Modifier ->
         Row(
             modifier = rowModifier.fillMaxSize(),
@@ -145,9 +152,9 @@ internal fun StatusContent(
                 )
             }
             Icon(
-                imageVector = MiuixIcons.Glass.ChevronForward,
+                imageVector = AppSymbols.ChevronForward,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
+                modifier = chevronModifier,
                 tint = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.6f),
             )
         }
@@ -160,22 +167,22 @@ internal fun StatusContent(
         ) {
             Column {
                 Text(
-                    text = if (isTproxy) stringResource(R.string.home_inbound) else stringResource(R.string.home_tun),
+                    text = stringResource(R.string.home_tun),
                     fontSize = 13.sp,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 )
                 Text(
-                    text = if (isTproxy) inboundTproxyLabel else tunStackLabel(state.tunStack),
+                    text = tunStackLabel(state.tunStack),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = MiuixTheme.colorScheme.onSurface,
                 )
             }
-            if (tunStackClickable) {
+            if (isRunning) {
                 Icon(
-                    imageVector = MiuixIcons.Glass.ChevronForward,
+                    imageVector = AppSymbols.ChevronForward,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp),
+                    modifier = chevronModifier,
                     tint = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.6f),
                 )
             }
@@ -193,7 +200,7 @@ internal fun StatusContent(
         val statusCard = @Composable { modifier: Modifier ->
             Card(
                 modifier = modifier,
-                colors = CardDefaults.defaultColors(color = statusContainer),
+                colors = CardDefaults.defaultColors(color = statusContainer, contentColor = statusTint),
             ) {
                 val statusIcon = if (isRunning) CheckCircleOutlineIcon else RemoveCircleOutlineIcon
                 Box(modifier = Modifier.fillMaxSize()) {
@@ -206,7 +213,7 @@ internal fun StatusContent(
                         Icon(
                             modifier = Modifier.size(136.dp),
                             imageVector = statusIcon,
-                            tint = statusTint,
+                            tint = statusIconTint,
                             contentDescription = null,
                         )
                     }
@@ -225,7 +232,6 @@ internal fun StatusContent(
                             },
                             fontSize = 20.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = statusTint,
                         )
                         Spacer(Modifier.height(2.dp))
                         val versionText = state.version.ifBlank { BuildConfig.MIHOMO_VERSION }
@@ -233,14 +239,14 @@ internal fun StatusContent(
                             text = versionText,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            color = statusSummaryColor,
                         )
                         if (uptime.isNotBlank()) {
                             Text(
                                 text = uptime,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                color = statusSummaryColor,
                             )
                         }
                     }
@@ -262,9 +268,9 @@ internal fun StatusContent(
             Card(
                 modifier = modifier,
                 insideMargin = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                onClick = { if (tunStackClickable) showTunStackDialog = true },
-                showIndication = tunStackClickable,
-                pressFeedbackType = if (tunStackClickable) PressFeedbackType.Sink else PressFeedbackType.None,
+                onClick = { if (isRunning) showTunStackDialog = true },
+                showIndication = isRunning,
+                pressFeedbackType = if (isRunning) PressFeedbackType.Sink else PressFeedbackType.None,
             ) {
                 tunStackAnchorContent(Modifier)
             }
@@ -323,7 +329,7 @@ internal fun StatusContent(
                         backgroundColor = restartColors.container,
                     ) {
                         Icon(
-                            imageVector = MiuixIcons.Glass.Refresh,
+                            imageVector = AppSymbols.Refresh,
                             contentDescription = stringResource(R.string.home_restart),
                             modifier = Modifier.graphicsLayer { rotationZ = rotation.value },
                             tint = restartColors.content,
@@ -420,9 +426,6 @@ private fun ActionPalette.asButtonColors(): ButtonColors = ButtonColors(
     disabledContentColor = content.copy(alpha = 0.5f),
 )
 
-// ROOT TPROXY 模式 mihomo tproxy-port（与 RootTproxyApplier.TPROXY_PORT 对齐，UI 仅展示用）
-private const val TPROXY_INBOUND_PORT: Int = 7895
-
 // value（mihomo 侧小写标识）to label（展示名），同时供卡片取值与选择弹窗列举
 private val MODE_OPTIONS = listOf("rule" to "Rule", "global" to "Global", "direct" to "Direct")
 
@@ -435,42 +438,32 @@ private fun tunStackLabel(stack: String): String =
     TUN_STACK_OPTIONS.firstOrNull { it.first == stack.lowercase() }?.second ?: stack.ifEmpty { "--" }
 
 @Composable
-private fun startupProgressLabel(progress: StartupProgress): String {
-    val label = startupStepLabel(progress)
-    return if (progress.detail.isNotBlank()) "$label · ${progress.detail}" else label
-}
-
-@Composable
-private fun startupStepLabel(progress: StartupProgress): String = when (progress.step) {
-    StartupStep.CleaningUp -> stringResource(R.string.home_startup_cleaning)
-    StartupStep.Reconnecting -> stringResource(R.string.home_startup_reconnecting)
-    StartupStep.Preparing -> stringResource(R.string.home_startup_preparing)
-    StartupStep.EstablishingVpn -> stringResource(R.string.home_startup_establishing_vpn)
-    StartupStep.StartingCore -> stringResource(R.string.home_startup_starting_core)
-    StartupStep.Transforming -> stringResource(R.string.home_startup_transforming)
-    StartupStep.ParsingConfig -> stringResource(R.string.home_startup_parsing)
-    StartupStep.DownloadingGeo -> stringResource(R.string.home_startup_downloading_geo)
-    StartupStep.LoadingGeo -> if (progress.total > 0) {
-        stringResource(R.string.home_startup_loading_geo_progress, progress.current, progress.total)
+private fun startupProgressLabel(progress: StartupProgress): String = when (progress.stage) {
+    StartupStage.Preparing -> stringResource(R.string.home_startup_preparing)
+    StartupStage.EstablishingVpn -> stringResource(R.string.home_startup_establishing_vpn)
+    StartupStage.StartingCore -> stringResource(R.string.home_startup_starting_core)
+    StartupStage.ParsingConfig -> stringResource(R.string.home_startup_parsing_config)
+    StartupStage.DownloadingGeo -> stringResource(R.string.home_startup_downloading_geo, progress.detail)
+    StartupStage.LoadingGeo -> if (progress.current > 0) {
+        stringResource(R.string.home_startup_loading_geo_count, progress.detail, progress.current)
     } else {
-        stringResource(R.string.home_startup_loading_geo)
-    }
-    StartupStep.StartingListeners -> stringResource(R.string.home_startup_starting_listeners)
-    StartupStep.LoadingProxyProviders -> if (progress.total > 0) {
-        stringResource(R.string.home_startup_loading_proxy_providers_progress, progress.current, progress.total)
-    } else {
-        stringResource(R.string.home_startup_loading_proxy_providers)
+        stringResource(R.string.home_startup_loading_geo, progress.detail)
     }
 
-    StartupStep.LoadingRuleProviders -> if (progress.total > 0) {
-        stringResource(R.string.home_startup_loading_rule_providers_progress, progress.current, progress.total)
+    StartupStage.ApplyingRules -> stringResource(R.string.home_startup_applying_rules)
+    StartupStage.StartingDns -> stringResource(R.string.home_startup_starting_dns)
+    StartupStage.StartingListeners -> stringResource(R.string.home_startup_starting_listeners)
+    StartupStage.LoadingProxyProviders -> if (progress.detail.isEmpty()) {
+        stringResource(R.string.home_startup_proxy_provider_count, progress.current, progress.total)
     } else {
-        stringResource(R.string.home_startup_loading_rule_providers)
+        stringResource(R.string.home_startup_proxy_provider, progress.current, progress.total, progress.detail)
     }
 
-    StartupStep.DownloadingUi -> stringResource(R.string.home_startup_downloading_ui)
-    StartupStep.StartingDns -> stringResource(R.string.home_startup_starting_dns)
-    StartupStep.ApplyingRules -> stringResource(R.string.home_startup_applying_rules)
+    StartupStage.LoadingRuleProviders -> if (progress.detail.isEmpty()) {
+        stringResource(R.string.home_startup_rule_provider_count, progress.current, progress.total)
+    } else {
+        stringResource(R.string.home_startup_rule_provider, progress.current, progress.total, progress.detail)
+    }
 }
 
 /**

@@ -1,54 +1,40 @@
 package top.yukonga.mishka.data.repository
 
-import top.yukonga.mishka.data.api.MihomoApiClient
+import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.json.Json
+import top.yukonga.mishka.data.api.MihomoConnectionManager
 import top.yukonga.mishka.platform.PlatformStorage
 import top.yukonga.mishka.platform.ProxyServiceBridge
-import top.yukonga.mishka.platform.ProxyServiceStatus
 import top.yukonga.mishka.platform.ProxyState
 import top.yukonga.mishka.platform.StorageKeys
+import java.io.File
 
-/**
- * 订阅下载代理 URL 解析器。
- *
- * 返回 `http://127.0.0.1:<mixed-port>` 或 null（不走代理）。
- * 走代理的前提：① 用户开关启用 ② mihomo 正在运行 ③ mixed-port 能解析出来。
- *
- * 不做 cache：用户可能中途改 override 或重启代理，每次 resolve 保持新鲜。
- * apiClient 在每次 resolve 按运行中的 bridge state 动态构造（external-controller + secret
- * 会随代理重启漂移），查完即 close。
- */
+/** 订阅校验使用 VPN 内核的内部出站；测速和图标仍使用 HTTP 入口。 */
 class SubscriptionProxyResolver(
     private val storage: PlatformStorage,
-    private val overrideStore: OverrideJsonStore,
+    private val connections: MihomoConnectionManager,
 ) {
-    /**
-     * @param requireUserToggle 是否受 [StorageKeys.SUBSCRIPTION_UPDATE_VIA_PROXY] 开关约束。
-     * 订阅下载传 true；图标等通用资源下载传 false（只要代理运行就走本机代理）。
-     */
-    suspend fun resolve(requireUserToggle: Boolean = true): String? {
-        if (requireUserToggle) {
-            val enabled = storage.getString(StorageKeys.SUBSCRIPTION_UPDATE_VIA_PROXY, "true") == "true"
-            if (!enabled) return null
+    // null 表示直连；空字符串表示请求走代理但通道未就绪，只有拨号时才报错。
+    internal fun prepareProfileEgress(stage: File): String? {
+        if (storage.getString(StorageKeys.SUBSCRIPTION_UPDATE_VIA_PROXY, "true") != "true") return null
+        val status = ProxyServiceBridge.state.value
+        if (status.state != ProxyState.Running) return null
+        val egress = status.profileEgress ?: return ""
+        if (status.profileTrustCertificates.isNotEmpty()) {
+            File(stage, ".mishka/trust.json").writeText(Json.encodeToString(status.profileTrustCertificates))
         }
+        return egress
+    }
+
+    suspend fun resolveMixedPort(): String? {
         val bridge = ProxyServiceBridge.state.value
         if (bridge.state != ProxyState.Running) return null
 
-        // 优先用户 override 显式配置的 mixed-port，其次通过 mihomo API 实时查
-        val port = overrideStore.load().mixedPort
-            ?: queryMixedPortFromApi(bridge)
-        if (port == null || port <= 0) return null
+        val port = connections.repository.value?.getConfig()?.getOrElse {
+            if (it is CancellationException) throw it
+            return null
+        }?.mixedPort ?: return null
+        if (port !in 1..65535) return null
         return "http://127.0.0.1:$port"
-    }
-
-    private suspend fun queryMixedPortFromApi(bridge: ProxyServiceStatus): Int? {
-        val baseUrl = "http://${bridge.externalController}"
-        val client = MihomoApiClient(baseUrl = baseUrl, secret = bridge.secret)
-        return try {
-            client.getConfig().mixedPort.takeIf { it > 0 }
-        } catch (_: Throwable) {
-            null
-        } finally {
-            client.close()
-        }
     }
 }

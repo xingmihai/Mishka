@@ -31,7 +31,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import top.yukonga.mishka.R
+import top.yukonga.mishka.ui.component.AppSymbols
 import top.yukonga.mishka.ui.component.CardSegment
+import top.yukonga.mishka.ui.theme.LocalAppMonetEnabled
 import top.yukonga.mishka.ui.theme.StatusColors
 import top.yukonga.mishka.util.FormatUtils
 import top.yukonga.mishka.viewmodel.HomeUiState
@@ -39,8 +41,6 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Refresh
 import top.yukonga.miuix.kmp.squircle.squircleBackground
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.ceil
@@ -160,14 +160,17 @@ private fun LatencyHeader(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 if (!state.latencyViaRules) {
+                    val monetColors = if (LocalAppMonetEnabled.current) MiuixTheme.colorScheme else null
+                    val contentColor = monetColors?.onTertiaryContainer ?: StatusColors.warning
+                    val containerColor = monetColors?.tertiaryContainer ?: contentColor.copy(alpha = 0.14f)
                     Text(
                         text = stringResource(R.string.home_latency_not_via_rules),
                         modifier = Modifier
-                            .squircleBackground(StatusColors.warning.copy(alpha = 0.14f), 6.dp)
+                            .squircleBackground(containerColor, 6.dp)
                             .padding(horizontal = 8.dp, vertical = 2.dp),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
-                        color = StatusColors.warning,
+                        color = contentColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -207,7 +210,7 @@ private fun LatencyHeader(
                     modifier = Modifier.size(24.dp),
                 ) {
                     Icon(
-                        imageVector = MiuixIcons.Glass.Refresh,
+                        imageVector = AppSymbols.Refresh,
                         contentDescription = stringResource(R.string.common_refresh),
                         modifier = Modifier
                             .size(16.dp)

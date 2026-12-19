@@ -12,14 +12,11 @@ import top.yukonga.mishka.data.api.MihomoConnectionManager
 import top.yukonga.mishka.data.api.RuleLatencyTester
 import top.yukonga.mishka.data.database.AppDatabase
 import top.yukonga.mishka.data.repository.OverrideJsonStore
-import top.yukonga.mishka.data.repository.OverrideProfileRepositoryImpl
 import top.yukonga.mishka.data.repository.ProfileProcessor
 import top.yukonga.mishka.data.repository.SubscriptionProxyResolver
 import top.yukonga.mishka.data.repository.SubscriptionRepositoryImpl
-import top.yukonga.mishka.data.store.OverrideProfileStore
-import top.yukonga.mishka.data.store.ProfileTransformWriter
-import top.yukonga.mishka.domain.repository.OverrideProfileRepository
 import top.yukonga.mishka.domain.repository.SubscriptionRepository
+import top.yukonga.mishka.service.ProfileWorkerClient
 
 /**
  * data 层 Koin 装配：仓库 / 存储 / 处理器。
@@ -41,22 +38,20 @@ val dataModule = module {
     single { get<AppDatabase>().selectionDao() }
 
     single { OverrideJsonStore(get(), get()) }
-    single { OverrideProfileStore(get()) }
-    single { ProfileTransformWriter(get(), get()) }
+    single { ProfileWorkerClient(androidContext()) }
     single { SubscriptionProxyResolver(get(), get()) }
-    single<OverrideProfileRepository> {
-        OverrideProfileRepositoryImpl(get(), get(), get(), get(), get(), get())
-    }
-    single { RuleLatencyTester(get()) }
+    single { RuleLatencyTester() }
     single { MihomoConnectionManager(get()) }
 
-    single { SubscriptionRepositoryImpl(get(), get(), get(), get(), getOrNull(), get(), get()) }
+    single { SubscriptionRepositoryImpl(get(), get(), get(), get(), get(), get(), get()) }
     single<SubscriptionRepository> { get<SubscriptionRepositoryImpl>() }
 
     factory {
         ProfileProcessor(
             repo = get(),
-            fileManager = get(),
+            context = androidContext(),
+            worker = get(),
+            overrideStore = get(),
             defaultProfileName = androidContext().getString(R.string.subscription_default_name),
             proxyResolver = get(),
         )

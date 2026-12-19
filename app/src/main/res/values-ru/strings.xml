@@ -14,7 +14,7 @@
     <!-- VPN Notifications -->
     <string name="notification_loading">Запуск…</string>
     <string name="notification_running_title">Mishka работает</string>
-    <string name="notification_running_content">Режим: %1$s</string>
+    <string name="notification_running_content">VPN подключён</string>
     <string name="notification_wifi_policy_title">Автопереключение Wi-Fi</string>
     <string name="notification_wifi_policy_service_content">Ожидание изменений Wi-Fi</string>
     <string name="notification_wifi_policy_stop_enter">Подключен указанный Wi-Fi, служба прокси остановлена</string>
@@ -56,18 +56,9 @@
 
     <!-- Service Errors -->
     <string name="error_vpn_denied">В доступе к VPN отказано</string>
-    <string name="error_start_failed">Ошибка запуска</string>
-    <string name="error_root_failed">Не удалось получить Root-права</string>
-    <string name="error_mihomo_not_found">Исполняемый файл mihomo не найден</string>
-    <string name="error_fork_failed">Сбой fork+exec</string>
-    <string name="error_root_start_failed">Ошибка root-запуска</string>
-    <string name="error_mihomo_exited">Процесс mihomo завершился сразу после запуска</string>
-    <string name="error_api_not_ready">Процесс mihomo запущен, но API не отвечает</string>
-    <string name="error_mihomo_start_failed">Сбой запуска mihomo:\n%1$s</string>
+    <string name="error_vpn_permission_required">Откройте Mishka и нажмите «Запустить», чтобы разрешить подключение к VPN.</string>
     <string name="error_generic_start_failed">Ошибка запуска: %1$s</string>
     <string name="error_foreground_failed">Не удалось запустить службу переднего плана: %1$s</string>
-    <string name="error_tun_init_failed">Ошибка инициализации TUN: %1$s</string>
-    <string name="error_tproxy_unsupported">Режим ROOT TPROXY требует модули ядра xt_TPROXY/xt_socket, которые отсутствуют на этом устройстве</string>
     <string name="error_no_active_profile">Нет активной подписки. Пожалуйста, импортируйте подписку перед запуском прокси.</string>
 
     <!-- Navigation -->
@@ -113,14 +104,26 @@
     <string name="home_stopped">Остановлено</string>
     <string name="home_mode">Режим прокси</string>
     <string name="home_tun">Стек TUN</string>
-    <string name="home_inbound">Входящие</string>
-    <string name="home_inbound_tproxy">TPROXY:%1$d</string>
     <string name="home_switch_mode">Сменить режим прокси</string>
     <string name="home_switch_tun_stack">Сменить стек TUN</string>
     <string name="home_uptime_seconds">%1$d с</string>
     <string name="home_uptime_minutes">%1$d мин</string>
     <string name="home_uptime_hours_minutes">%1$d ч %2$d мин</string>
     <string name="home_uptime_days_hours">%1$d д %2$d ч</string>
+    <string name="home_startup_preparing">Подготовка</string>
+    <string name="home_startup_establishing_vpn">Создание VPN</string>
+    <string name="home_startup_starting_core">Запуск ядра</string>
+    <string name="home_startup_parsing_config">Разбор конфигурации</string>
+    <string name="home_startup_downloading_geo">Скачивание %1$s</string>
+    <string name="home_startup_loading_geo">Загрузка %1$s</string>
+    <string name="home_startup_loading_geo_count">Загрузка %1$s (%2$d)</string>
+    <string name="home_startup_applying_rules">Применение правил маршрутизации</string>
+    <string name="home_startup_starting_dns">Запуск DNS</string>
+    <string name="home_startup_starting_listeners">Запуск слушателей</string>
+    <string name="home_startup_proxy_provider">Набор прокси %1$d/%2$d: %3$s</string>
+    <string name="home_startup_rule_provider">Набор правил %1$d/%2$d: %3$s</string>
+    <string name="home_startup_proxy_provider_count">Наборы прокси %1$d/%2$d</string>
+    <string name="home_startup_rule_provider_count">Наборы правил %1$d/%2$d</string>
 
     <!-- Home - Action Buttons -->
     <string name="home_restart">Перезапуск</string>
@@ -141,12 +144,12 @@
 
     <!-- Home - Latency -->
     <string name="home_latency">Задержка</string>
+    <string name="home_latency_not_via_rules">Не по правилам</string>
+
     <string name="home_latency_untested">Не проверено</string>
     <string name="home_latency_normal">В норме</string>
     <string name="home_latency_partial">Частично</string>
     <string name="home_latency_abnormal">Ошибка</string>
-    <string name="home_latency_not_via_rules">Не по правилам</string>
-
     <!-- Home - Overview -->
     <string name="home_overview">Обзор</string>
     <string name="home_speed_detail">Скорость соединений в реальном времени</string>
@@ -160,7 +163,9 @@
 
     <!-- Home - Bottom Cards -->
     <string name="home_subscription">Подписка</string>
-    <string name="home_system">Система</string>
+    <string name="home_app_process">Процесс приложения</string>
+    <string name="home_cpu_one_core">ЦП · 1 ядро</string>
+    <string name="home_memory_pss">Память · PSS</string>
     <string name="home_used">Использовано</string>
     <string name="home_total">Всего</string>
     <string name="home_subscription_provider_traffic">Провайдеры прокси</string>
@@ -182,6 +187,7 @@
     <string name="proxy_single_column">В один столбец</string>
     <string name="proxy_show_group_icons">Показывать значки</string>
     <string name="proxy_timeout">Тайм-аут</string>
+    <string name="proxy_delay_failed">Ошибка проверки</string>
     <string name="proxy_sort_title">Сортировка</string>
     <string name="proxy_sort_default">По умолчанию</string>
     <string name="proxy_sort_name">По имени</string>
@@ -235,6 +241,8 @@
     <string name="subscription_sub_url">URL подписки</string>
     <string name="subscription_auto_update">Интервал автообновления</string>
     <string name="subscription_auto_update_placeholder">минуты, 0 или пусто — отключить, мин. 15</string>
+    <string name="subscription_auto_update_import_placeholder">Минуты (мин. 15); 0 или пусто — настройка сервера</string>
+    <string name="subscription_auto_update_invalid">Введите целое число от %1$d до %2$d минут (до 30 дней), введите 0 или оставьте поле пустым.</string>
     <string name="subscription_import_config">Импортировать конфигурацию</string>
     <string name="subscription_updating_title">Обновление подписок</string>
     <string name="subscription_updating_progress">%1$s (%2$d / %3$d)</string>
@@ -249,6 +257,8 @@
     <string name="error_share_link_parse">Не удалось разобрать ссылку: %1$s</string>
     <string name="error_update_failed">Ошибка обновления: %1$s</string>
     <string name="error_save_failed">Ошибка сохранения: %1$s</string>
+    <string name="error_delete_failed">Не удалось удалить подписку: %1$s</string>
+    <string name="error_cleanup_failed">Не удалось очистить файлы подписки: %1$s</string>
     <string name="error_validation_failed">Ошибка проверки: %1$s</string>
     <string name="error_import_empty_body">Подписка вернула пустой ответ</string>
     <string name="error_import_invalid_scheme">URL должен начинаться с http:// или https://: %1$s</string>
@@ -316,16 +326,8 @@
     <string name="settings_title">Настройки</string>
     <string name="settings_network">Сеть</string>
     <string name="settings_general">Основные</string>
-    <string name="settings_tun_mode">Режим туннеля</string>
-    <string name="settings_tun_vpn_summary">через VpnService</string>
-    <string name="settings_tun_root_tun_summary">собственное TUN-устройство</string>
-    <string name="settings_tun_root_tproxy_summary">iptables TPROXY</string>
-    <string name="settings_tun_mode_vpn">VPN</string>
-    <string name="settings_tun_mode_root_tun">ROOT TUN</string>
-    <string name="settings_tun_mode_root_tproxy">ROOT TPROXY</string>
     <string name="settings_vpn_settings">Настройки VPN</string>
     <string name="settings_vpn_summary">Обход локальной сети, перехват DNS, IPv6</string>
-    <string name="settings_tun_device">Имя устройства TUN</string>
     <string name="settings_override_settings">Параметры переопределения</string>
     <string name="settings_override_summary">Порты, DNS, сетевые переопределения</string>
     <string name="settings_meta_settings">Настройки Meta</string>
@@ -336,7 +338,6 @@
     <string name="settings_wifi_policy_summary">Остановка службы или режим DIRECT в выбранных сетях Wi-Fi</string>
     <string name="settings_dynamic_notification">Динамическое уведомление</string>
     <string name="settings_dynamic_notification_summary">Отображать текущую скорость и трафик в шторке</string>
-    <string name="settings_dynamic_notification_summary_root_unsupported">Только в режиме VPN</string>
     <string name="settings_subscription_via_proxy">Обновлять через прокси</string>
     <string name="settings_subscription_via_proxy_summary">Использовать прокси при обновлении подписок</string>
     <string name="settings_restart_after_update">Перезапуск после обновления</string>
@@ -346,7 +347,6 @@
     <string name="settings_auto_restart">Перезапуск при загрузке</string>
     <string name="settings_auto_restart_summary">Восстанавливать работу прокси после перезагрузки устройства или обновления приложения</string>
     <string name="settings_theme_title">Внешний вид и тема</string>
-    <string name="settings_theme_group_color">Цвет и тема</string>
     <string name="settings_theme_group_interface">Интерфейс и эффекты</string>
     <string name="settings_theme_group_navigation">Навигация</string>
     <string name="settings_theme_summary">Цвет, размытие и масштаб интерфейса; настройки навигации и жестов</string>
@@ -354,7 +354,6 @@
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Темная</string>
     <string name="settings_theme_monet">Цвета Monet</string>
-    <string name="settings_theme_monet_summary">Использовать динамические системные цвета Material You</string>
     <string name="settings_theme_blur">Эффекты размытия</string>
     <string name="settings_theme_blur_summary">Включить размытие для панелей и слоев интерфейса</string>
     <string name="settings_theme_blur_style">Стиль размытия верхней панели</string>
@@ -415,34 +414,11 @@
     <string name="vpn_allow_ipv6">Разрешить IPv6</string>
     <string name="vpn_allow_ipv6_summary">Маршрутизировать трафик IPv6 через прокси</string>
 
-    <!-- ROOT Mode -->
-    <string name="root_settings_title">Настройки ROOT</string>
-    <string name="root_settings_summary">Имя TUN-устройства, трафик клиентов точки доступа</string>
-    <string name="root_section_device">Устройство TUN</string>
-    <string name="root_section_tether">Точка доступа</string>
-    <string name="root_tether_mode_title">Трафик клиентов точки доступа</string>
-    <string name="root_tether_mode_bypass">В обход прокси</string>
-    <string name="root_tether_mode_proxy">Через прокси</string>
-    <string name="root_tether_ifaces_title">Интерфейсы точки доступа</string>
-    <string name="root_tether_ifaces_hint">По одному на строку, например wlan2</string>
-    <string name="root_tether_scan">Определить текущие интерфейсы</string>
-    <string name="root_tether_scan_scanning">Сканирование...</string>
-    <string name="root_tether_scan_empty">Активные интерфейсы точки доступа не обнаружены</string>
-    <string name="root_tether_scan_result_title">Обнаруженные интерфейсы</string>
-    <string name="root_tether_tproxy_unavailable_warning">В ядре отсутствует модуль xt_TPROXY. Используется резервный режим (меньшая скорость, но соединения работают). Для максимальной производительности TPROXY используйте ядро с поддержкой xt_TPROXY.</string>
-    <string name="root_tproxy_tether_note">В режиме TPROXY весь трафик точки доступа направляется через ядро автоматически; переключение «В обход / Через прокси» не требуется.</string>
-    <string name="root_tun_jumbo_mtu_title">Jumbo MTU и GSO</string>
-    <string name="root_tun_jumbo_mtu_summary">Агрегация больших пакетов (mtu=9000, gso=on) уменьшает системные вызовы на пакет для максимальной пропускной способности. Отключите, если восходящий канал отбрасывает фрагментированные пакеты.</string>
-    <string name="root_attach_force_reapply_title">Принудительно применять правила при переподключении</string>
-    <string name="root_attach_force_reapply_summary">Диагностика: повторно применять правила iptables при каждом подключении приложения к работающему mihomo. Включайте только если правила раздачи пропадают после переподключения.</string>
-
     <!-- Network Settings -->
     <string name="network_settings_title">Параметры переопределения</string>
     <string name="network_proxy_ports">Порты прокси</string>
     <string name="network_http_port">Порт HTTP</string>
     <string name="network_socks_port">Порт SOCKS</string>
-    <string name="network_redir_port">Порт Redir</string>
-    <string name="network_tproxy_port">Порт TProxy</string>
     <string name="network_mixed_port">Смешанный порт (Mixed)</string>
     <string name="network_options">Параметры сети</string>
     <string name="network_allow_lan">Разрешить доступ из LAN</string>
@@ -451,8 +427,6 @@
     <string name="network_log_level">Уровень логирования</string>
     <string name="network_dns">DNS</string>
     <string name="network_dns_enable">Включить DNS</string>
-    <string name="network_dns_listen">Адрес прослушивания</string>
-    <string name="network_dns_listen_title">Адрес прослушивания DNS</string>
     <string name="network_dns_use_hosts">Использовать Hosts</string>
     <string name="network_dns_prefer_h3">Предпочитать HTTP/3 (H3)</string>
     <string name="network_dns_enhanced_mode">Расширенный режим</string>
@@ -530,7 +504,9 @@
     <!-- External Control -->
     <string name="external_control_title">Внешний контроллер</string>
     <string name="external_control_ip">Адрес API</string>
-    <string name="external_control_controller_hint">Адрес привязки для HTTP API (например, 127.0.0.1:9090). Значение 0.0.0.0 будет автоматически заменено на 127.0.0.1.</string>
+    <string name="external_control_controller_hint">HTTP API доступен только на этом устройстве. Укажите локальный адрес, например 127.0.0.1:9090 или [::1]:9090. Имя localhost означает 127.0.0.1.</string>
+    <string name="external_control_invalid_address">Введите адрес обратной петли и порт от 1 до 65535, например localhost:9090.</string>
+    <string name="external_control_default">По умолчанию</string>
     <string name="external_control_secret">Секретный ключ API</string>
     <string name="external_control_secret_hint">Bearer-токен для авторизации в HTTP API. Если поле пустое, используется secret из конфигурации подписки, либо генерируется случайный.</string>
     <string name="automation_title">Автоматизация</string>
@@ -546,9 +522,10 @@
     <string name="file_manager_title">Файловый менеджер</string>
     <string name="file_manager_empty">Нет импортированных подписок</string>
     <string name="file_manager_save">Сохранить</string>
+    <string name="file_manager_read_failed">Не удалось прочитать файл: %1$s</string>
     <string name="file_manager_save_failed">Ошибка сохранения: %1$s</string>
     <string name="file_manager_saved">Сохранено</string>
-    <string name="file_manager_edit_warning">Ручные правки идут в обход конвейера подписок. Невалидный YAML заблокирует сохранение.</string>
+    <string name="file_manager_edit_warning">Изменения YAML проверяются перед сохранением. Обновление подписки может перезаписать ваши правки.</string>
     <string name="settings_file_manager">Файловый менеджер</string>
     <string name="settings_file_manager_summary">Просмотр и редактирование файлов импортированных подписок</string>
 
@@ -567,7 +544,7 @@
     <string name="backup_connection_ok">Соединение успешно установлено</string>
     <string name="backup_done">Резервное копирование завершено</string>
     <string name="backup_not_found">Резервная копия на сервере не найдена</string>
-    <string name="backup_stop_proxy_first">Остановите прокси перед восстановлением</string>
+    <string name="backup_stop_proxy_first">Остановите VPN перед созданием или восстановлением резервной копии.</string>
     <string name="backup_failed">Сбой операции: %1$s</string>
     <string name="backup_restore_confirm_title">Восстановление резервной копии</string>
     <string name="backup_restore_confirm_summary">Локальные подписки и настройки будут заменены копией с сервера. Это действие необратимо. Продолжить?</string>
@@ -608,42 +585,4 @@
     <string name="meta_age_copy_secret">Копировать секретный ключ</string>
     <string name="meta_age_copy_public">Копировать открытый ключ</string>
     <string name="meta_age_keygen_failed">Не удалось сгенерировать пару ключей</string>
-
-    <!-- Subscription overrides -->
-    <string name="settings_overrides">Переопределения подписок</string>
-    <string name="settings_overrides_summary">Управление YAML и JavaScript переопределениями</string>
-    <string name="override_add">Добавить переопределение</string>
-    <string name="override_edit">Изменить переопределение</string>
-    <string name="override_empty">Нет переопределений. Добавьте локальное или удалённое.</string>
-    <string name="override_source_remote">Удалённое</string>
-    <string name="override_source_local">Локальное</string>
-    <string name="override_add_method">Способ добавления</string>
-    <string name="override_method_remote">Удалённое</string>
-    <string name="override_method_blank">Пустое</string>
-    <string name="override_method_local">Импорт файла</string>
-    <string name="override_name">Имя переопределения</string>
-    <string name="override_name_placeholder">Введите имя</string>
-    <string name="override_url">URL переопределения</string>
-    <string name="override_url_placeholder">Введите URL</string>
-    <string name="override_local_file">Локальный файл</string>
-    <string name="override_format">Формат</string>
-    <string name="override_move_up">Выше</string>
-    <string name="override_move_down">Ниже</string>
-    <string name="override_format_yaml">YAML</string>
-    <string name="override_format_javascript">JavaScript</string>
-    <string name="override_delete_title">Удалить переопределение</string>
-    <string name="override_delete_summary">Удалить «%1$s»? Ссылки в подписках также будут удалены.</string>
-    <string name="override_error_name_required">Введите имя переопределения.</string>
-    <string name="override_error_invalid_url">URL должен начинаться с http:// или https://.</string>
-    <string name="override_error_file_required">Выберите файл переопределения.</string>
-    <string name="override_error_http_status">Сервер вернул HTTP %1$d</string>
-    <string name="override_update_all_result">Обновление завершено: успешно %1$d, ошибок %2$d</string>
-    <string name="subscription_override_none">Переопределения не выбраны</string>
-    <plurals name="subscription_override_count">
-        <item quantity="one">Выбрано %1$d переопределение</item>
-        <item quantity="few">Выбрано %1$d переопределения</item>
-        <item quantity="many">Выбрано %1$d переопределений</item>
-        <item quantity="other">Выбрано %1$d переопределения</item>
-    </plurals>
-    <string name="subscription_overrides">Переопределения</string>
 </resources>

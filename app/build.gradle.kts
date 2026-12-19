@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.scripta.editor)
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    testImplementation(kotlin("test-junit"))
 }
 
 room3 {
@@ -196,12 +197,13 @@ abstract class DownloadGeoFilesTask : DefaultTask() {
 }
 
 val downloadGeoFiles = tasks.register<DownloadGeoFilesTask>("downloadGeoFiles") {
-    description = "Download the prebuilt GeoIP/GeoSite data files into the assets source set"
+    description = "Download the prebuilt Geo data and rule bundle into the assets source set"
     sources.set(
         mapOf(
             "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.metadb" to "geoip.metadb",
             "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat" to "geosite.dat",
             "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb" to "ASN.mmdb",
+            "https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/BundleMRS.7z" to "BundleMRS.7z",
         )
     )
     outputDir.set(layout.projectDirectory.dir("src/main/assets"))
@@ -216,12 +218,11 @@ tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.con
 
 val mihomoSubmoduleDir = rootProject.layout.projectDirectory.dir("mihomo")
 val mishkaCoreSourceDir = rootProject.layout.projectDirectory.dir("app/src/main/native/mishka_core")
-val mihomoBuildTags = listOf("cmfa", "mishka", "with_gvisor")
+val mihomoBuildTags = listOf("cmfa", "with_gvisor")
 val mihomoVersion = providers.gradleProperty("mihomo.version").orElse("dev").get()
 val mihomoVersionPath = "github.com/metacubex/mihomo/constant.Version"
 val ndkDirectoryProvider = androidComponents.sdkComponents.ndkDirectory
 
-// 编译 libmihomo.so（JNI + runtime wrapper 共用）
 val buildMihomoTasks = supportedAbis.map { abi ->
     val suffix = abi.replace("-", "_")
     tasks.register<GoBuildTask>("buildMihomo_$suffix") {

@@ -9,16 +9,17 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import top.yukonga.mishka.R
 import top.yukonga.mishka.ui.component.AdaptiveTopAppBar
@@ -31,20 +32,13 @@ import top.yukonga.mishka.ui.component.overScrollVertical
 import top.yukonga.mishka.ui.util.horizontalCutoutPadding
 import top.yukonga.mishka.viewmodel.SubscriptionViewModel
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
-
-private val DigitsOnlyTransformation = InputTransformation {
-    if (asCharSequence().any { !it.isDigit() }) revertAllChanges()
-}
 
 /**
  * URL 导入配置页面
@@ -54,7 +48,7 @@ fun SubscriptionAddUrlScreen(
     viewModel: SubscriptionViewModel,
     initialUrl: String = "",
     initialName: String = "",
-    initialIntervalMinutes: Long = 0,
+    initialIntervalText: String = "",
     onBack: () -> Unit = {},
     onSaved: () -> Unit = {},
 ) {
@@ -64,8 +58,13 @@ fun SubscriptionAddUrlScreen(
     val urlState = rememberTextFieldState(initialText = initialUrl)
     val userAgentState = rememberTextFieldState()
     val ageSecretKeyState = rememberTextFieldState()
-    val intervalState = rememberTextFieldState(
-        initialText = if (initialIntervalMinutes > 0) initialIntervalMinutes.toString() else "",
+    val intervalState = rememberTextFieldState(initialText = initialIntervalText)
+    val isIntervalValid = parseSubscriptionInterval(intervalState.text) != null
+    var importError by rememberSaveable { mutableStateOf("") }
+    val error = if (isIntervalValid) importError else stringResource(
+        R.string.subscription_auto_update_invalid,
+        MIN_SUBSCRIPTION_INTERVAL_MINUTES,
+        MAX_SUBSCRIPTION_INTERVAL_MINUTES,
     )
 
     val backdrop = rememberBlurBackdrop()
@@ -161,9 +160,8 @@ fun SubscriptionAddUrlScreen(
                     SmallTitle(text = stringResource(R.string.subscription_auto_update))
                     TextField(
                         state = intervalState,
-                        inputTransformation = DigitsOnlyTransformation,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        label = stringResource(R.string.subscription_auto_update_placeholder),
+                        label = stringResource(R.string.subscription_auto_update_import_placeholder),
                         useLabelAsPlaceholder = true,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -174,18 +172,19 @@ fun SubscriptionAddUrlScreen(
                 item(key = "save") {
                     TextButton(
                         text = stringResource(R.string.common_save),
-                        onClick = {
-                            val intervalMs = (intervalState.text.toString().toLongOrNull() ?: 0) * 60000
+                        onClick = save@{
+                            val intervalMs = parseSubscriptionInterval(intervalState.text) ?: return@save
                             viewModel.addSubscription(
                                 name = nameState.text.toString().trim(),
                                 url = urlState.text.toString(),
                                 interval = intervalMs,
                                 userAgent = userAgentState.text.toString().trim(),
                                 ageSecretKey = ageSecretKeyState.text.toString().trim(),
+                                onError = { importError = it },
                                 onComplete = onSaved,
                             )
                         },
-                        enabled = urlState.text.isNotBlank() && !uiState.isLoading,
+                        enabled = urlState.text.isNotBlank() && isIntervalValid && !uiState.isLoading,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp)
@@ -193,20 +192,12 @@ fun SubscriptionAddUrlScreen(
                         colors = ButtonDefaults.textButtonColorsPrimary(),
                     )
                 }
-                if (uiState.error.isNotEmpty()) {
+                if (error.isNotEmpty()) {
                     item(key = "error") {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp),
-                            insideMargin = PaddingValues(16.dp),
-                        ) {
-                            Text(
-                                text = uiState.error,
-                                fontSize = 14.sp,
-                                color = MiuixTheme.colorScheme.primary,
-                            )
-                        }
+                        SubscriptionErrorCard(
+                            message = error,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                        )
                     }
                 }
                 item(key = "bottom_spacer") {

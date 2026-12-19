@@ -11,11 +11,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import top.yukonga.mishka.R
 import top.yukonga.mishka.domain.sharelink.ShareLinkParser
@@ -29,15 +31,12 @@ import top.yukonga.mishka.ui.component.overScrollVertical
 import top.yukonga.mishka.ui.util.horizontalCutoutPadding
 import top.yukonga.mishka.viewmodel.SubscriptionViewModel
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.blur.layerBackdrop
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 /**
@@ -61,6 +60,7 @@ fun SubscriptionAddLinkScreen(
     val scrollBehavior = MiuixScrollBehavior()
     val nameState = rememberTextFieldState()
     val linkState = rememberTextFieldState(initialText = initialLink)
+    var importError by rememberSaveable { mutableStateOf("") }
 
     val backdrop = rememberBlurBackdrop()
     val blurActive = backdrop != null
@@ -135,6 +135,7 @@ fun SubscriptionAddLinkScreen(
                             viewModel.addFromLink(
                                 name = nameState.text.toString().trim(),
                                 link = linkState.text.toString().trim(),
+                                onError = { importError = it },
                                 onComplete = onSaved,
                             )
                         },
@@ -146,20 +147,14 @@ fun SubscriptionAddLinkScreen(
                         colors = ButtonDefaults.textButtonColorsPrimary(),
                     )
                 }
-                if (uiState.error.isNotEmpty()) {
+                if (importError.isNotEmpty()) {
                     item(key = "error") {
-                        Card(
+                        SubscriptionErrorCard(
+                            message = importError,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp),
-                            insideMargin = PaddingValues(16.dp),
-                        ) {
-                            Text(
-                                text = uiState.error,
-                                fontSize = 14.sp,
-                                color = MiuixTheme.colorScheme.primary,
-                            )
-                        }
+                                .padding(start = 12.dp, end = 12.dp, top = 12.dp),
+                        )
                     }
                 }
                 item(key = "bottom_spacer") {

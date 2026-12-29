@@ -36,7 +36,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -74,11 +73,13 @@ import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.PullToRefresh
 import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.rememberPullToRefreshState
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassIconDropdownMenu
+import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
 import top.yukonga.miuix.kmp.glass.GlassSearchOverlay
 import top.yukonga.miuix.kmp.glass.GlassSearchOverlayDefaults
 import top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults
@@ -172,12 +173,12 @@ fun AppProxyScreen(
                 }
             },
         ) { innerPadding ->
-            val appList: @Composable () -> Unit = {
+            val pullToRefreshState = rememberPullToRefreshState()
+            val appList: @Composable (Modifier) -> Unit = { contentModifier ->
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
-                        .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
-                        .horizontalCutoutPadding()
+                        .then(contentModifier)
                         .scrollEndHaptic()
                         .overScrollVertical(scrollBehavior)
                         .nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -272,12 +273,20 @@ fun AppProxyScreen(
                 }
             }
             if (uiState.mode == AppProxyMode.AllowAll) {
-                appList()
+                appList(
+                    Modifier
+                        .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
+                        .horizontalCutoutPadding(),
+                )
             } else {
                 PullToRefresh(
                     isRefreshing = uiState.isRefreshing,
                     onRefresh = viewModel::refreshApps,
-                    modifier = Modifier.fillMaxSize(),
+                    pullToRefreshState = pullToRefreshState,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
+                        .horizontalCutoutPadding(),
                     contentPadding = PaddingValues(top = innerPadding.calculateTopPadding() + 6.dp),
                     refreshTexts = listOf(
                         stringResource(R.string.refresh_pulling),
@@ -285,13 +294,14 @@ fun AppProxyScreen(
                         stringResource(R.string.refresh_refreshing),
                         stringResource(R.string.refresh_complete),
                     ),
-                    content = appList,
+                    content = { appList(Modifier) },
                 )
             }
         }
         val searchTopInsets = WindowInsets.systemBars
             .union(WindowInsets.captionBar)
             .union(WindowInsets.displayCutout)
+            .union(WindowInsets(top = GlassNavigationRailDefaults.MinTopInset))
             .only(WindowInsetsSides.Top)
         val searchTopPadding = LocalTopBarExtraTopInset.current
         val searchBarSpace = GlassSearchOverlayDefaults.BarHeight + GlassSearchOverlayDefaults.VerticalPadding * 2
@@ -489,8 +499,8 @@ private fun AppItem(
             },
             endActions = {
                 Checkbox(
-                    state = if (isSelected) ToggleableState.On else ToggleableState.Off,
-                    onClick = onToggle,
+                    checked = isSelected,
+                    onCheckedChange = { onToggle() },
                 )
             },
             onClick = onToggle,

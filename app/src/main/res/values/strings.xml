@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">Mishka</string>
+    <string name="appfunctions_display_description">Control VPN proxy state, Tailscale mesh, routing mode, per-app proxy rules, and proxy groups</string>
 
     <!-- Notification Channels -->
     <string name="channel_vpn_name">VPN Service Status</string>
@@ -62,12 +63,13 @@
     <string name="error_vpn_no_selected_apps">Select at least one installed app other than Mishka before starting VPN.</string>
     <string name="error_generic_start_failed">Start failed: %1$s</string>
     <string name="error_foreground_failed">Failed to start foreground service: %1$s</string>
-    <string name="error_no_active_profile">No active subscription. Please import a subscription before starting the proxy.</string>
+    <string name="error_no_active_profile">Import a subscription or enable Tailscale to start the VPN.</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_proxy">Proxy</string>
     <string name="nav_subscription">Subscriptions</string>
+    <string name="nav_tailscale">Mesh</string>
     <string name="nav_settings">Settings</string>
 
     <!-- Common -->
@@ -101,6 +103,10 @@
     <string name="home_starting">Starting</string>
     <string name="home_restarting">Restarting</string>
     <string name="home_running">Running</string>
+    <string name="home_tailscale_running">Tailscale running</string>
+    <string name="home_subscription_with_tailscale">Proxy + Mesh</string>
+    <string name="home_tailscale_split">Only tailnet and configured subnets use the VPN</string>
+    <string name="home_tailscale_exit_node">Exit node: %1$s</string>
     <string name="home_stopping">Stopping</string>
     <string name="home_stopped">Stopped</string>
     <string name="home_mode">Proxy Mode</string>
@@ -147,10 +153,6 @@
     <string name="home_latency">Latency</string>
     <string name="home_latency_not_via_rules">Not via rules</string>
 
-    <string name="home_latency_untested">Untested</string>
-    <string name="home_latency_normal">Normal</string>
-    <string name="home_latency_partial">Partial</string>
-    <string name="home_latency_abnormal">Abnormal</string>
     <!-- Home - Overview -->
     <string name="home_overview">Overview</string>
     <string name="home_speed_detail">Live Connection Rates</string>
@@ -164,9 +166,9 @@
 
     <!-- Home - Bottom Cards -->
     <string name="home_subscription">Subscription</string>
-    <string name="home_app_process">App process</string>
-    <string name="home_cpu_one_core">CPU · 1 core</string>
-    <string name="home_memory_pss">Memory · PSS</string>
+    <string name="home_app_usage">Usage</string>
+    <string name="home_cpu">CPU</string>
+    <string name="home_memory">Memory</string>
     <string name="home_used">Used</string>
     <string name="home_total">Total</string>
     <string name="home_subscription_provider_traffic">Proxy Providers</string>
@@ -195,6 +197,7 @@
     <string name="proxy_sort_delay">Latency</string>
     <string name="proxy_sort_reverse">Reverse</string>
     <string name="proxy_test_group_delay">Test latency</string>
+    <string name="proxy_cancel_test">Cancel test</string>
     <string name="proxy_test_node_delay">Test node delay</string>
     <string name="proxy_fixed">Fixed to this node</string>
     <string name="proxy_unfix">Unfix, restore automatic selection</string>
@@ -220,14 +223,6 @@
     <string name="subscription_file_summary">Import from file</string>
     <string name="subscription_url">URL</string>
     <string name="subscription_url_summary">Import from URL</string>
-    <string name="subscription_link">Link</string>
-    <string name="subscription_link_summary">Import a single node link</string>
-    <string name="subscription_link_hint">Only accepts node share links: %1$s</string>
-    <string name="subscription_link_label">Node link</string>
-    <string name="subscription_link_placeholder">vless://…, vmess://…, ss://…</string>
-    <string name="subscription_link_name_placeholder">Leave blank to use the link remark</string>
-    <string name="subscription_link_recover_label">Re-import node link</string>
-    <string name="subscription_link_recover_hint">Previously imported single nodes stored no original link. Paste it here to make this profile editable; leave empty for ordinary YAML configs.</string>
     <string name="subscription_qr">QR Code</string>
     <string name="subscription_qr_summary">Scan QR code to import</string>
     <string name="subscription_url_hint">Only accepts mihomo config files (with proxies/rules)</string>
@@ -255,7 +250,6 @@
 
     <!-- Subscription import errors -->
     <string name="error_import_failed">Import failed: %1$s</string>
-    <string name="error_share_link_parse">Cannot parse link: %1$s</string>
     <string name="error_update_failed">Update failed: %1$s</string>
     <string name="error_save_failed">Save failed: %1$s</string>
     <string name="error_delete_failed">Could not delete the subscription: %1$s</string>
@@ -327,8 +321,86 @@
     <string name="settings_title">Settings</string>
     <string name="settings_network">Network</string>
     <string name="settings_general">General</string>
+    <string name="settings_tailscale_summary">Show the Tailscale page and enable Tailscale features</string>
     <string name="settings_vpn_settings">VPN Settings</string>
     <string name="settings_vpn_summary">Bypass private network, DNS hijacking, IPv6</string>
+
+    <string name="tailscale_settings_title">Tailscale</string>
+    <string name="tailscale_access">Network access</string>
+    <string name="tailscale_configuration">Tailscale settings</string>
+    <string name="tailscale_devices">Tailnet devices</string>
+    <plurals name="tailscale_device_count">
+        <item quantity="one">Tailnet devices · %1$d</item>
+        <item quantity="other">Tailnet devices · %1$d</item>
+    </plurals>
+    <string name="tailscale_devices_loading">Loading devices…</string>
+    <string name="tailscale_devices_empty">No other devices are visible on this tailnet.</string>
+    <string name="tailscale_device_online">Online</string>
+    <string name="tailscale_device_offline">Offline</string>
+    <string name="tailscale_device_unknown">Unknown</string>
+    <string name="tailscale_device_summary">%1$s · %2$s</string>
+    <string name="tailscale_device_address">Tailscale IP</string>
+    <string name="tailscale_device_dns">MagicDNS name</string>
+    <string name="tailscale_configured_subnets">Configured subnets</string>
+    <string name="tailscale_ipv6_subnets_inactive">IPv6 subnets not active in this VPN session</string>
+    <string name="tailscale_probe">Test connectivity</string>
+    <string name="tailscale_probe_result">Connectivity</string>
+    <string name="tailscale_probe_running">Testing connectivity…</string>
+    <string name="tailscale_probe_success">Reachable · %1$d ms</string>
+    <string name="tailscale_probe_failed">No reply. Check the device and try again.</string>
+    <string name="tailscale_identity">Sign-in and identity</string>
+    <string name="tailscale_routing">Routing and DNS</string>
+    <string name="tailscale_login_needed">Sign-in required</string>
+    <string name="tailscale_connection_failed">Connection failed</string>
+    <string name="tailscale_only">Use only Tailscale</string>
+    <string name="tailscale_only_summary">Use Tailscale without the selected subscription</string>
+    <string name="tailscale_auth_key">Auth key</string>
+    <string name="tailscale_auth_key_summary">Leave blank to sign in with your browser</string>
+    <string name="tailscale_auth_key_configured">Auth key configured</string>
+    <string name="tailscale_sign_out">Sign out</string>
+    <string name="tailscale_sign_out_summary">Remove the Tailscale identity from this device</string>
+    <string name="tailscale_sign_out_title">Sign out of Tailscale?</string>
+    <string name="tailscale_sign_out_confirm">This clears the local identity and any saved auth key. Sign in again to reconnect.</string>
+    <string name="tailscale_signing_out">Signing out…</string>
+    <string name="tailscale_signed_out">Signed out of Tailscale</string>
+    <string name="tailscale_sign_out_failed">Couldn’t sign out of Tailscale. Try again.</string>
+    <string name="tailscale_hostname">Hostname</string>
+    <string name="tailscale_hostname_summary">Device name shown on your tailnet</string>
+    <string name="tailscale_control_url">Control server URL</string>
+    <string name="tailscale_control_url_summary">Leave blank to use the default server</string>
+    <string name="tailscale_accept_routes">Accept subnet routes</string>
+    <string name="tailscale_accept_routes_summary">Use subnet routes advertised by tailnet devices</string>
+    <string name="tailscale_exit_node">Exit node</string>
+    <string name="tailscale_exit_pending">Selecting an exit node…</string>
+    <string name="tailscale_exit_error">Exit node unavailable. Check your Tailscale settings.</string>
+    <string name="tailscale_exit_node_summary">Tailscale-only mode: name, Tailscale IP, or auto:any; leave blank for no exit node</string>
+    <string name="tailscale_exit_node_lan">Allow LAN access</string>
+    <string name="tailscale_exit_node_lan_summary">Keep LAN access with an exit node</string>
+    <string name="tailscale_udp">Enable UDP</string>
+    <string name="tailscale_udp_summary">Allow UDP traffic through Tailscale</string>
+    <string name="tailscale_routes">Home subnets</string>
+    <string name="tailscale_routes_hint">Access devices on approved home subnets</string>
+    <string name="tailscale_routes_summary">One approved CIDR per line, e.g. 192.168.1.0/24</string>
+    <string name="tailscale_magic_dns">MagicDNS suffix</string>
+    <string name="tailscale_magic_dns_summary">Resolve matching domains via Tailscale; leave blank to disable</string>
+    <string name="tailscale_status_stopped">Disconnected</string>
+    <string name="tailscale_status_signed_in">Signed in</string>
+    <string name="tailscale_status_not_signed_in">Not signed in</string>
+    <string name="tailscale_status_connecting">Connecting…</string>
+    <string name="tailscale_status_needs_login">Sign in to connect to your tailnet.</string>
+    <string name="tailscale_status_connected">Connected</string>
+    <string name="tailscale_local_ip">Tailscale IP: %1$s</string>
+    <string name="tailscale_status_error">Unable to connect to your tailnet. Check your Tailscale settings and try again.</string>
+    <string name="tailscale_connect">Connect to Tailscale</string>
+    <string name="tailscale_disconnect">Disconnect Tailscale</string>
+    <string name="tailscale_local_network">Allow local network access</string>
+    <string name="tailscale_local_network_summary">Reach tailnet peers or a control server on your LAN</string>
+    <string name="tailscale_retry">Retry connection</string>
+    <string name="tailscale_sign_in">Sign in with browser</string>
+    <string name="tailscale_login_url_invalid">The sign-in link is invalid. Retry the connection to get a new link.</string>
+    <string name="tailscale_login_open_failed">Unable to open the sign-in link. Check that a browser is available and try again.</string>
+    <string name="tailscale_routes_invalid">Enter a valid IPv4 or IPv6 CIDR on each line, such as 192.168.1.0/24.</string>
+    <string name="tailscale_magic_dns_invalid">Enter a valid DNS suffix, such as ts.net, or clear the field.</string>
     <string name="settings_override_settings">Override Settings</string>
     <string name="settings_override_summary">Ports, DNS, network overrides</string>
     <string name="settings_meta_settings">Meta Settings</string>
@@ -371,15 +443,7 @@
     <string name="settings_theme_pager_gesture_native">Default</string>
     <string name="settings_theme_pager_gesture_cross_axis">Cross-axis</string>
     <string name="settings_theme_palette_style">Color Style</string>
-    <string name="settings_theme_palette_tonal_spot">Tonal Spot (TonalSpot)</string>
-    <string name="settings_theme_palette_neutral">Neutral (Neutral)</string>
-    <string name="settings_theme_palette_vibrant">Vibrant (Vibrant)</string>
-    <string name="settings_theme_palette_expressive">Expressive (Expressive)</string>
-    <string name="settings_theme_palette_rainbow">Rainbow (Rainbow)</string>
-    <string name="settings_theme_palette_fruit_salad">Fruit Salad (FruitSalad)</string>
-    <string name="settings_theme_palette_monochrome">Monochrome (Monochrome)</string>
-    <string name="settings_theme_palette_fidelity">Fidelity (Fidelity)</string>
-    <string name="settings_theme_palette_content">Content (Content)</string>
+    <string name="settings_theme_color_spec">Color Spec</string>
     <string name="settings_theme_pure_black">Pure Black Background</string>
     <string name="settings_theme_pure_black_summary">Use a pure black background in dark mode</string>
     <string name="settings_theme_accent_title">Accent Color</string>
@@ -512,11 +576,17 @@
     <string name="external_control_secret_hint">Bearer token for the HTTP API. When empty, falls back to the secret defined in the subscription config, or a random one if the subscription does not set it.</string>
     <string name="automation_title">Automation</string>
     <string name="settings_automation_summary">Allow other apps to control the proxy</string>
+    <string name="automation_intent_section">Intent Control</string>
     <string name="automation_allow_external">Allow external app control</string>
     <string name="automation_allow_external_summary">Let other apps start, stop, toggle and restart the proxy by sending an intent</string>
     <string name="automation_actions_hint">Supported actions: START_PROXY / STOP_PROXY / TOGGLE_PROXY / RESTART_PROXY.</string>
     <string name="automation_result_hint">The calling app receives RESULT_OK when the action is done, and RESULT_CANCELED when the request is refused, the proxy is mid-transition or no subscription is available.</string>
     <string name="automation_scope_hint">The Quick Settings tile and the in-app controls keep working when this is off — they never go through this switch.</string>
+    <string name="automation_app_functions_section">AppFunctions</string>
+    <string name="automation_allow_app_functions">Enable AppFunctions</string>
+    <string name="automation_allow_app_functions_summary">Allow system-authorized AI assistants to discover and invoke Mishka proxy and subscription actions</string>
+    <string name="automation_app_functions_security_hint">Disabled by default. Calls are restricted by Android BIND_APP_FUNCTION_SERVICE protection and are rejected immediately when this switch is off.</string>
+    <string name="automation_app_functions_scope_hint">Covers proxy control, routing mode, per-app proxy, node selection and latency tests, subscription management, and core diagnostics.</string>
     <string name="settings_external_control_summary">Overwrite external controller configuration</string>
 
     <!-- File Manager -->
@@ -586,4 +656,13 @@
     <string name="meta_age_copy_secret">Copy Secret Key</string>
     <string name="meta_age_copy_public">Copy Public Key</string>
     <string name="meta_age_keygen_failed">Failed to generate key pair</string>
+    <string name="subscription_link">Link</string>
+    <string name="subscription_link_summary">Import a single node link</string>
+    <string name="subscription_link_hint">Only accepts node share links: %1$s</string>
+    <string name="subscription_link_label">Node link</string>
+    <string name="subscription_link_placeholder">vless://…, vmess://…, ss://…</string>
+    <string name="subscription_link_name_placeholder">Leave blank to use the link remark</string>
+    <string name="subscription_link_recover_label">Re-import node link</string>
+    <string name="subscription_link_recover_hint">Previously imported single nodes stored no original link. Paste it here to make this profile editable; leave empty for ordinary YAML configs.</string>
+    <string name="error_share_link_parse">Cannot parse link: %1$s</string>
 </resources>

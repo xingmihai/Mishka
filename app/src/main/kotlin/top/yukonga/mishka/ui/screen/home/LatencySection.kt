@@ -8,35 +8,33 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import top.yukonga.mishka.R
 import top.yukonga.mishka.ui.component.AppSymbols
-import top.yukonga.mishka.ui.component.CardSegment
 import top.yukonga.mishka.ui.theme.LocalAppMonetEnabled
 import top.yukonga.mishka.ui.theme.StatusColors
 import top.yukonga.mishka.util.FormatUtils
 import top.yukonga.mishka.viewmodel.HomeUiState
+import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.SmallTitle
@@ -49,18 +47,12 @@ fun LazyListScope.latencySection(
     state: HomeUiState = HomeUiState(),
     onTestLatency: () -> Unit = {},
 ) {
+    if (state.standaloneTailscale || state.tailscaleOnly) return
     item(key = "latency_title") {
         LatencyHeader(state, onTestLatency)
     }
-    // 两行各自独立 lazy item，CardSegment 分角拼回视觉连续的卡片。
-    // 不走 groupedCardItems 辅助函数：平板 dashboard 会覆写 LocalHomeCardHorizontalPadding
-    // 为非对称值（start=12/end=6 或反之），辅助函数只接受单一 Dp，段内自行承担 padding
-    // 才能保留原来的水平留白语义。
-    item(key = "latency:row1") {
-        LatencySegment(isFirst = true, isLast = false, state = state)
-    }
-    item(key = "latency:row2") {
-        LatencySegment(isFirst = false, isLast = true, state = state)
+    item(key = "latency") {
+        LatencyCard(state)
     }
 }
 
@@ -69,58 +61,33 @@ internal fun LatencySectionContent(
     state: HomeUiState = HomeUiState(),
     onTestLatency: () -> Unit = {},
 ) {
+    if (state.standaloneTailscale || state.tailscaleOnly) return
     LatencyHeader(state, onTestLatency)
-    // 非 Lazy 上下文（平板 dashboard 的 Column），直接产出两段 CardSegment
-    Column {
-        LatencySegment(isFirst = true, isLast = false, state = state)
-        LatencySegment(isFirst = false, isLast = true, state = state)
-    }
-}
-
-/** 一行两个探针；四个探针排 2x2，避免窄屏四列把 Cloudflare 压到状态点上。 */
-@Composable
-private fun LatencySegment(isFirst: Boolean, isLast: Boolean, state: HomeUiState) {
-    CardSegment(
-        isFirst = isFirst,
-        isLast = isLast,
-        modifier = Modifier.padding(LocalHomeCardHorizontalPadding.current),
-        outerHorizontalPadding = 0.dp,
-        outerTopPadding = 0.dp,
-        outerBottomPadding = if (isLast) 6.dp else 0.dp,
-        insidePadding = PaddingValues(0.dp),
-    ) {
-        if (isFirst) {
-            LatencyRow(
-                "Xiaomi", state.latencyXiaomi,
-                "Cloudflare", state.latencyCloudflare,
-                16.dp, 6.dp,
-            )
-        } else {
-            LatencyRow(
-                "Google", state.latencyGoogle,
-                "GitHub", state.latencyGithub,
-                6.dp, 16.dp,
-            )
-        }
-    }
+    LatencyCard(state)
 }
 
 @Composable
-private fun ColumnScope.LatencyRow(
-    firstName: String,
-    firstDelay: Int,
-    secondName: String,
-    secondDelay: Int,
-    topPadding: Dp,
-    bottomPadding: Dp,
-) {
-    Row(
+private fun LatencyCard(state: HomeUiState) {
+    Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = topPadding, bottom = bottomPadding),
+            .padding(LocalHomeCardHorizontalPadding.current)
+            .padding(bottom = 6.dp),
+        insideMargin = PaddingValues(16.dp),
     ) {
-        LatencyItem(firstName, firstDelay)
-        LatencyItem(secondName, secondDelay)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            LatencyItem("Xiaomi", state.latencyXiaomi, Alignment.Start)
+            LatencyDivider()
+            LatencyItem("Cloudflare", state.latencyCloudflare, Alignment.CenterHorizontally)
+            LatencyDivider()
+            LatencyItem("Google", state.latencyGoogle, Alignment.End)
+        }
     }
 }
 
@@ -129,24 +96,6 @@ private fun LatencyHeader(
     state: HomeUiState,
     onTestLatency: () -> Unit,
 ) {
-    val allTested = state.latencyXiaomi >= 0 || state.latencyCloudflare >= 0 ||
-            state.latencyGoogle >= 0 || state.latencyGithub >= 0
-    // Google 与 GitHub 同属「通常需代理才能通」的站点，任一通即说明代理出口可用；
-    // 只有 Cloudflare 通仍算部分连通，与加入 GitHub 前的判定口径一致
-    val proxiedReachable = state.latencyGoogle >= 0 || state.latencyGithub >= 0
-    val statusColor = when {
-        !allTested -> StatusColors.neutral
-        proxiedReachable -> StatusColors.healthy
-        state.latencyCloudflare >= 0 -> StatusColors.warning
-        else -> StatusColors.danger
-    }
-    val statusText = when {
-        !allTested -> stringResource(R.string.home_latency_untested)
-        proxiedReachable -> stringResource(R.string.home_latency_normal)
-        state.latencyCloudflare >= 0 -> stringResource(R.string.home_latency_partial)
-        else -> stringResource(R.string.home_latency_abnormal)
-    }
-
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -157,7 +106,7 @@ private fun LatencyHeader(
             Row(
                 modifier = Modifier.padding(end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (!state.latencyViaRules) {
                     val monetColors = if (LocalAppMonetEnabled.current) MiuixTheme.colorScheme else null
@@ -175,18 +124,6 @@ private fun LatencyHeader(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Text(
-                    text = statusText,
-                    fontSize = 12.sp,
-                    color = statusColor,
-                    maxLines = 1,
-                )
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(statusColor),
-                )
                 val rotation = remember { Animatable(0f) }
                 LaunchedEffect(state.isTestingLatency) {
                     if (state.isTestingLatency) {
@@ -224,13 +161,26 @@ private fun LatencyHeader(
 }
 
 @Composable
-private fun RowScope.LatencyItem(name: String, delay: Int) {
-    // -1 视为「未测/不可达」，由 token 映射到 neutral 灰
+private fun LatencyDivider() {
+    Box(
+        modifier = Modifier
+            .width(1.dp)
+            .height(24.dp)
+            .background(MiuixTheme.colorScheme.onSurface.copy(alpha = 0.1f)),
+    )
+}
+
+@Composable
+private fun LatencyItem(
+    name: String,
+    delay: Int,
+    horizontalAlignment: Alignment.Horizontal,
+) {
+    // -1 视为"未测/不可达"，由 token 映射到 neutral 灰
     val color = StatusColors.delay(if (delay < 0) null else delay)
 
     Column(
-        modifier = Modifier.weight(1f),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = horizontalAlignment,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
@@ -238,7 +188,6 @@ private fun RowScope.LatencyItem(name: String, delay: Int) {
             fontSize = 12.sp,
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = FormatUtils.formatLatency(delay),

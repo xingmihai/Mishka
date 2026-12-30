@@ -27,6 +27,12 @@ sealed interface Route : NavKey {
         val initialIntervalText: String? = null,
     ) : Route
 
+    /** 单节点分享链接导入。initialLink 由扫码结果预填。 */
+    @Serializable
+    data class SubscriptionAddLink(
+        val initialLink: String = "",
+    ) : Route
+
     @Serializable
     data object Log : Route
 

@@ -652,4 +652,13 @@
     <string name="meta_age_copy_secret">复制私钥</string>
     <string name="meta_age_copy_public">复制公钥</string>
     <string name="meta_age_keygen_failed">生成密钥对失败</string>
+    <string name="subscription_link">链接</string>
+    <string name="subscription_link_summary">导入单个节点链接</string>
+    <string name="subscription_link_hint">仅支持节点分享链接：%1$s</string>
+    <string name="subscription_link_label">节点链接</string>
+    <string name="subscription_link_placeholder">vless://…、vmess://…、ss://…</string>
+    <string name="subscription_link_name_placeholder">留空则使用链接备注</string>
+    <string name="subscription_link_recover_label">补填节点链接</string>
+    <string name="subscription_link_recover_hint">升级前导入的单节点未保存原始链接。在此粘贴链接即可重新生成配置并恢复编辑；普通配置文件留空即可。</string>
+    <string name="error_share_link_parse">无法解析链接：%1$s</string>
 </resources>

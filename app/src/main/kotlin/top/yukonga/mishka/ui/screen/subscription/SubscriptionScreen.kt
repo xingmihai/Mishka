@@ -33,6 +33,7 @@ import kotlinx.collections.immutable.persistentListOf
 import top.yukonga.mishka.R
 import top.yukonga.mishka.domain.model.ProfileType
 import top.yukonga.mishka.domain.model.Subscription
+import top.yukonga.mishka.domain.sharelink.ShareLinkParser
 import top.yukonga.mishka.ui.component.AdaptiveTopAppBar
 import top.yukonga.mishka.ui.component.AppSymbols
 import top.yukonga.mishka.ui.component.GlassDialogTextButton
@@ -118,7 +119,9 @@ private fun SubscriptionScreenContent(
                     scrollBehavior = scrollBehavior,
                     navigationIcon = {},
                     actions = {
-                        if (uiState.subscriptions.any { it.url.isNotBlank() }) {
+                        // 与 updateAllSubscriptions 的筛选条件保持一致：单节点的 source 非空但
+                        // 不是订阅地址，用它判空会让「全部更新」可见却点了没反应
+                        if (uiState.subscriptions.any { it.type == ProfileType.Url && it.url.isNotBlank() }) {
                             TopBarIconButton(
                                 onClick = onUpdateAll,
                                 enabled = !uiState.isLoading,
@@ -335,21 +338,24 @@ private fun SubscriptionItem(
                 )
             }
             Spacer(Modifier.width(8.dp))
-            IconButton(
-                onClick = onRefresh,
-                enabled = !isLoading && subscription.url.isNotBlank(),
-                minHeight = 35.dp,
-                minWidth = 35.dp,
-                backgroundColor = MiuixTheme.colorScheme.secondaryContainer,
-            ) {
-                Icon(
-                    modifier = Modifier.size(20.dp),
-                    imageVector = AppSymbols.Refresh,
-                    contentDescription = stringResource(R.string.common_update),
-                    tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                )
+            // 单节点链接是静态配置，没有订阅可拉取：直接隐藏更新按钮，而不是留一个灰的
+            if (!ShareLinkParser.isShareLink(subscription.url)) {
+                IconButton(
+                    onClick = onRefresh,
+                    enabled = !isLoading && subscription.url.isNotBlank(),
+                    minHeight = 35.dp,
+                    minWidth = 35.dp,
+                    backgroundColor = MiuixTheme.colorScheme.secondaryContainer,
+                ) {
+                    Icon(
+                        modifier = Modifier.size(20.dp),
+                        imageVector = AppSymbols.Refresh,
+                        contentDescription = stringResource(R.string.common_update),
+                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
             }
-            Spacer(Modifier.width(8.dp))
             IconButton(
                 onClick = { showDeleteDialog = true },
                 minHeight = 35.dp,

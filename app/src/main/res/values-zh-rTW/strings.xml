@@ -652,4 +652,13 @@
     <string name="meta_age_copy_secret">複製私鑰</string>
     <string name="meta_age_copy_public">複製公鑰</string>
     <string name="meta_age_keygen_failed">產生金鑰組失敗</string>
+    <string name="subscription_link">連結</string>
+    <string name="subscription_link_summary">匯入單一節點連結</string>
+    <string name="subscription_link_hint">僅支援節點分享連結：%1$s</string>
+    <string name="subscription_link_label">節點連結</string>
+    <string name="subscription_link_placeholder">vless://…、vmess://…、ss://…</string>
+    <string name="subscription_link_name_placeholder">留空則使用連結備註</string>
+    <string name="subscription_link_recover_label">補填節點連結</string>
+    <string name="subscription_link_recover_hint">升級前匯入的單節點未保存原始連結。在此貼上連結即可重新產生設定並恢復編輯；一般設定檔留空即可。</string>
+    <string name="error_share_link_parse">無法解析連結：%1$s</string>
 </resources>

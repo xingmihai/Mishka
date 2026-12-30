@@ -657,4 +657,13 @@
     <string name="tailscale_login_open_failed">Не удалось открыть ссылку для входа. Убедитесь, что браузер доступен, и повторите попытку.</string>
     <string name="tailscale_routes_invalid">Введите по одной корректной подсети IPv4 или IPv6 в формате CIDR на строку, например 192.168.1.0/24.</string>
     <string name="tailscale_magic_dns_invalid">Введите допустимый суффикс DNS, например ts.net, или очистите поле.</string>
+    <string name="subscription_link">Ссылка</string>
+    <string name="subscription_link_summary">Импорт одной ссылки на узел</string>
+    <string name="subscription_link_hint">Поддерживаются только ссылки на узлы: %1$s</string>
+    <string name="subscription_link_label">Ссылка на узел</string>
+    <string name="subscription_link_placeholder">vless://…, vmess://…, ss://…</string>
+    <string name="subscription_link_name_placeholder">Оставьте пустым, чтобы использовать имя из ссылки</string>
+    <string name="subscription_link_recover_label">Указать ссылку на узел</string>
+    <string name="subscription_link_recover_hint">Узлы, импортированные до обновления, не сохранили исходную ссылку. Вставьте её здесь, чтобы снова сделать профиль редактируемым; для обычных YAML-файлов оставьте поле пустым.</string>
+    <string name="error_share_link_parse">Не удалось разобрать ссылку: %1$s</string>
 </resources>

@@ -315,8 +315,13 @@ class BackupManager(
             encodeDefaults = true
         }
 
+        /**
+         * 与 Room 的 ProfileTypeConverter 保持同一策略：未知类型降级为 [ProfileType.File]。
+         * 直接丢弃会让整条备份内容消失；降级成静态配置既保留内容，也不会把非 http 的
+         * source 误当成可刷新的订阅地址。
+         */
         private fun BackupProfile.profileType(): ProfileType? =
-            ProfileType.entries.firstOrNull { it.name == type }
+            ProfileType.fromStringOrDefault(type)
 
         /**
          * 单遍读归档：文件条目落进 staging，backup.json 留在内存（KB 级）并在读完后校验。

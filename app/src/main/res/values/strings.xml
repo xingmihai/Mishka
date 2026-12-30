@@ -656,4 +656,13 @@
     <string name="meta_age_copy_secret">Copy Secret Key</string>
     <string name="meta_age_copy_public">Copy Public Key</string>
     <string name="meta_age_keygen_failed">Failed to generate key pair</string>
+    <string name="subscription_link">Link</string>
+    <string name="subscription_link_summary">Import a single node link</string>
+    <string name="subscription_link_hint">Only accepts node share links: %1$s</string>
+    <string name="subscription_link_label">Node link</string>
+    <string name="subscription_link_placeholder">vless://…, vmess://…, ss://…</string>
+    <string name="subscription_link_name_placeholder">Leave blank to use the link remark</string>
+    <string name="subscription_link_recover_label">Re-import node link</string>
+    <string name="subscription_link_recover_hint">Previously imported single nodes stored no original link. Paste it here to make this profile editable; leave empty for ordinary YAML configs.</string>
+    <string name="error_share_link_parse">Cannot parse link: %1$s</string>
 </resources>

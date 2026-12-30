@@ -35,6 +35,7 @@ import org.koin.android.ext.android.get
 import top.yukonga.mishka.data.api.MihomoConnectionManager
 import top.yukonga.mishka.data.repository.ProfileProcessor
 import top.yukonga.mishka.data.repository.SubscriptionProxyResolver
+import top.yukonga.mishka.domain.sharelink.ShareLinkParser
 import top.yukonga.mishka.platform.AndroidWifiPolicy
 import top.yukonga.mishka.platform.BootStartManager
 import top.yukonga.mishka.platform.FilePicker
@@ -126,6 +127,8 @@ class MainActivity : ComponentActivity() {
                         }
 
                         raw.startsWith("http://") || raw.startsWith("https://") -> raw
+                        // 单节点分享链接不是订阅地址，但同样可导入；不放行会在上游被判为无效订阅
+                        ShareLinkParser.isShareLink(raw) -> raw
                         else -> {
                             showQrToast(R.string.qr_invalid_subscription)
                             null
